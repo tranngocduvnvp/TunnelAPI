@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+*.db
+*.db-shm
+*.db-wal
+
+# Auth / secrets
+auth.json
+*.json.bak
+
+# Dev/test
+tests/
+scripts/
+examples/
+.env
+.env.*
+
+# Misc
+.git
+.gitignore
+*.md

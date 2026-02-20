@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: tranngocduhust1234/tunnelapi-backend:latest
+    container_name: tunnelapi-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - tunnel_data:/data
+      - ./auth.json:/data/auth.json
+    environment:
+      - DATABASE_URL=sqlite:////data/sql_app.db
+      - AUTH_FILE=/data/auth.json
+      - CORS_ORIGINS=http://localhost:3000
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/" ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: tranngocduhust1234/tunnelapi-frontend:latest
+    container_name: tunnelapi-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # Browser-side requests go to localhost:8000 (port-mapped on host)
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/v1
+      - NODE_ENV=production
+    restart: unless-stopped
+
+volumes:
+  tunnel_data:
+    name: tunnelapi_data
